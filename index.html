@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Program G7KAIH - SMPN 7 Kota Banjar (Final)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --blue:#007bff; --soft:#f1f9ff; --muted:#6b7280;
+      --opt1:#ffd6d6; --opt2:#ffe7b6; --opt3:#fff6c0; --opt4:#d4f7d6; --opt5:#cfe8ff;
+    }
+    *{box-sizing: border-box}
+    body{
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin:0; background: linear-gradient(180deg,#f7fbff,#f0f8ff);
+      color:#1f2937; padding-bottom:40px;
+    }
+
+    /* Header */
+    header{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; padding:18px 22px; background: linear-gradient(90deg,var(--blue),#00c6ff);
+      color:white;
+    }
+    header .left{max-width:75%}
+    header h1{margin:0;font-size:20px;line-height:1.05}
+    header p{margin:6px 0 0;font-size:13px;opacity:.95}
+    header .brand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+    header .brand img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.12);padding:6px}
+
+    main{max-width:1100px;margin:18px auto;padding:0 16px}
+
+    /* Card */
+    .card{background:white;border-radius:14px;padding:18px;box-shadow:0 8px 18px rgba(15,23,42,.06);margin-bottom:18px}
+
+    h2.section-title{
+      margin:0 0 10px; color:var(--blue); padding-left:8px; border-left:4px solid var(--blue); font-size:18px;
+    }
+
+    /* form fields */
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    input[type="text"], input[type="date"], select{
+      width:100%; padding:10px;border-radius:10px;border:1px solid #e6eef8;background:#fbfeff;
+      font-size:14px;
+    }
+
+    /* indikator container */
+    .indikator-grid{
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .indikator{
+      background:var(--soft); border-radius:12px; padding:12px; text-align:center; position:relative;
+      transition: transform .18s ease, box-shadow .18s;
+      width: 100%;
+    }
+    .indikator:hover{transform: translateY(-4px); box-shadow:0 12px 28px rgba(2,6,23,.06)}
+    .indikator .icon{width:68px;height:68px;margin:0 auto 8px;display:block;object-fit:contain}
+    .indikator h3{margin:0;font-size:15px}
+    .indikator p{margin:8px 0 12px;font-size:13px;color:var(--muted)}
+
+    /* opsi 1-5 (engaging buttons) */
+    .options{display: flex;
+    justify-content: space-between; /* biar jarak antar kotak merata */
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;}
+    .opt-btn{
+      flex: 1; /* semua tombol memiliki lebar yang sama */
+      aspect-ratio: 1 / 1; /* bentuk kotak (bisa dihapus kalau ingin persegi panjang) */
+      min-width: 40px; /* ukuran minimal */
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center; /* tengah vertikal */
+      align-items: center;     /* tengah horizontal */
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform .12s, box-shadow .12s, border-color .12s;
+      box-sizing: border-box;
+      text-align: center;
+      height: 80px
+    }
+    .opt-btn span.emoji{font-size:18px;line-height:1}
+    .opt-1{background:var(--opt1)} .opt-2{background:var(--opt2)} .opt-3{background:var(--opt3)} .opt-4{background:var(--opt4)} .opt-5{background:var(--opt5)}
+    .opt-btn:hover{transform: translateY(-4px); box-shadow:0 10px 20px rgba(2,6,23,.06)}
+    .opt-btn.active{border-color:rgba(3,105,161,.95);box-shadow:0 8px 20px rgba(3,105,161,.12)}
+
+    /* actions */
+    .row{display:flex;gap:8px;align-items:center}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn-primary{background:var(--blue);color:white}
+    .btn-ghost{background:transparent;border:1px solid #e6eef8;color:var(--blue)}
+    .btn-danger{background:#ef4444;color:white}
+
+    /* table */
+    .table-wrap{overflow:auto;margin-top:12px;border-radius:8px;border:1px solid #eef6ff}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th, td{padding:10px;border-bottom:1px solid #eef6ff;text-align:center}
+    thead th{background:var(--blue);color:white;position:sticky;top:0}
+    .badge{display:inline-block;padding:6px 8px;border-radius:8px;font-weight:700}
+
+    /* small screens */
+    @media (max-width:720px){
+      .grid-2{grid-template-columns:1fr}
+      header {flex-direction:column;align-items:flex-start;gap:12px}
+      header .brand{flex-direction:row;gap:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="left">
+      <h1>UPTD SMP Negeri 7 Kota Banjar</h1>
+      <p><strong>Program G7KAIH</strong> — Gerakan 7 Kebiasaan Anak Indonesia Hebat. Menanamkan kebiasaan sehat, disiplin, peduli, & rajin pada siswa setiap hari.</p>
+    </div>
+    <div class="brand">
+      <img src="logo.png" alt="logo sekolah">
+      <div style="font-weight:700">UPTD SMP Negeri 7<br>Kota Banjar</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- FORM -->
+    <section class="card" aria-labelledby="form-title">
+      <h2 class="section-title" id="form-title">Form Pengisian G7KAIH</h2>
+
+      <form id="g7Form" autocomplete="off">
+        <div class="grid-2">
+          <div>
+            <label for="nama">Nama Siswa</label>
+            <input id="nama" type="text" placeholder="Masukkan nama lengkap" required>
+          </div>
+          <div>
+            <label for="kelas">Kelas</label>
+            <select id="kelas" required>
+              <option value="">-- Pilih Kelas --</option>
+              <option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option>
+              <option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option>
+              <option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="tanggal">Tanggal Pengisian</label>
+          <input id="tanggal" type="date" required>
+        </div>
+
+        <p style="margin-top:14px;font-weight:700">Pilih nilai untuk setiap indikator (1 = Sangat Kurang → 5 = Sangat Baik)</p>
+
+        <div class="indikator-grid" id="indikatorGrid">
+          <!-- indikator cards akan dirender oleh JS -->
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="submit" class="btn btn-primary">Simpan Data</button>
+          <button type="button" class="btn btn-ghost" id="resetFormBtn">Reset Pilihan</button>
+          <button type="button" class="btn" id="showRekapBtn" style="background:#10b981;color:white">Tampilkan Rekap (Admin)</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- REKAP (hidden until authorized) -->
+    <section class="card" id="rekapCard" style="display:none">
+      <h2 class="section-title">Rekap Data G7KAIH</h2>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary" onclick="downloadExcel()">Download .xlsx</button>
+        <button class="btn btn-ghost" onclick="downloadCSV()">Download .csv</button>
+        <button class="btn btn-danger" onclick="clearAll()">Hapus Semua Data</button>
+
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <label style="font-weight:600">Filter Kelas:</label>
+          <select id="filterKelas" onchange="renderTable()">
+            <option value="">Semua</option>
+            <option>7A</option><option>7B</option><option>7C</option><option>7D</option><option>7E</option>
+            <option>8A</option><option>8B</option><option>8C</option><option>8D</option><option>8E</option>
+            <option>9A</option><option>9B</option><option>9C</option><option>9D</option><option>9E</option>
+          </select>
+
+          <label style="font-weight:600">Filter Bulan:</label>
+          <input type="month" id="filterBulan" onchange="renderTable()">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="rekapTable" style="min-width:1000px">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Kelas</th>
+              <th>Tanggal</th>
+              <th>Bangun Pagi</th>
+              <th>Beribadah</th>
+              <th>Berolahraga</th>
+              <th>Makan Sehat</th>
+              <th>Gemar Belajar</th>
+              <th>Bermasyarakat</th>
+              <th>Tidur Cepat</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ---------- KONFIG ---------- */
+    const ADMIN_PASSWORD = "admin123"; // ganti sesuai kebutuhan
+
+    const INDICATORS = [
+      { key: "Bangun Pagi", desc: "Bangun sebelum pukul 06.00", icon: "https://cdn-icons-png.flaticon.com/512/3610/3610153.png" },
+      { key: "Beribadah", desc: "Melaksanakan ibadah sesuai jadwal", icon: "https://cdn-icons-png.flaticon.com/512/619/619034.png" },
+      { key: "Berolahraga", desc: "Aktivitas fisik minimal 15 menit", icon: "https://cdn-icons-png.flaticon.com/512/2965/2965587.png" },
+      { key: "Makan Sehat", desc: "Makan bergizi / bawa bekal sehat", icon: "https://cdn-icons-png.flaticon.com/512/3075/3075977.png" },
+      { key: "Gemar Belajar", desc: "Membaca/latihan minimal 15 menit", icon: "https://cdn-icons-png.flaticon.com/512/3135/3135767.png" },
+      { key: "Bermasyarakat", desc: "Menyapa & menolong teman", icon: "https://cdn-icons-png.flaticon.com/512/3750/3750605.png" },
+      { key: "Tidur Cepat", desc: "Tidur sebelum pukul 21.00", icon: "https://cdn-icons-png.flaticon.com/512/3144/3144456.png" },
+    ];
+
+    const OPTION_DEFS = [
+      { val: 1, label: "Sangat Kurang", emoji: "😴", className: "opt-1" },
+      { val: 2, label: "Kurang", emoji: "🙁", className: "opt-2" },
+      { val: 3, label: "Sedang", emoji: "😐", className: "opt-3" },
+      { val: 4, label: "Baik", emoji: "😊", className: "opt-4" },
+      { val: 5, label: "SSangat Baik", emoji: "🌟", className: "opt-5" }
+    ];
+
+    /* ---------- STATE ---------- */
+    let selected = {}; // { "Bangun Pagi": 4, ... }
+    let data = JSON.parse(localStorage.getItem("g7kaihData")) || [];
+
+    /* ---------- RENDER INDIKATOR ---------- */
+    const indikatorGrid = document.getElementById("indikatorGrid");
+    function renderIndicators(){
+      indikatorGrid.innerHTML = "";
+      INDICATORS.forEach((ind, idx) => {
+        const card = document.createElement("div");
+        card.className = "indikator";
+        card.dataset.key = ind.key;
+
+        // icon + title
+        card.innerHTML = `
+          <img class="icon" src="${ind.icon}" alt="${ind.key}" />
+          <h3>${ind.key}</h3>
+          <p>${ind.desc}</p>
+          <div class="options" data-key="${ind.key}"></div>
+        `;
+
+        // append options buttons
+        indikatorGrid.appendChild(card);
+        const optionContainer = card.querySelector(".options");
+        OPTION_DEFS.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `opt-btn ${opt.className}`;
+          b.innerHTML = `<span class="emoji">${opt.emoji}</span><span style="font-size:11px">${opt.val}</span><small style="display:block;font-weight:600;font-size:11px">${opt.label}</small>`;
+          b.dataset.value = opt.val;
+          b.dataset.indKey = ind.key;
+
+          // click handler
+          b.addEventListener("click", () => {
+            // deselect all in this indicator
+            optionContainer.querySelectorAll(".opt-btn").forEach(x => x.classList.remove("active"));
+            b.classList.add("active");
+            selected[ind.key] = opt.val;
+          });
+
+          optionContainer.appendChild(b);
+        });
+      });
+    }
+    renderIndicators();
+
+    /* ---------- FORM SUBMIT ---------- */
+    const form = document.getElementById("g7Form");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value.trim();
+      const tanggal = document.getElementById("tanggal").value;
+
+      if(!nama){ alert("Isi nama siswa."); return; }
+      if(!kelas){ alert("Pilih kelas."); return; }
+      if(!tanggal){ alert("Pilih tanggal."); return; }
+
+      // cek semua indikator sudah diisi
+      const missing = INDICATORS.filter(i => !(i.key in selected));
+      if(missing.length){
+        alert("Mohon pilih nilai untuk semua indikator.");
+        return;
+      }
+
+      // build entry (numeric values)
+      const entry = {
+        nama, kelas, tanggal
+      };
+      INDICATORS.forEach(i => entry[i.key] = selected[i.key]);
+
+      data.push(entry);
+      localStorage.setItem("g7kaihData", JSON.stringify(data));
+      // reset form UI
+      form.reset();
+      // reset selections
+      selected = {};
+      document.querySelectorAll(".options").forEach(c => c.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active")));
+      alert("✅ Data berhasil disimpan!");
+      renderTable();
+    });
+
+    /* ---------- RENDER TABLE ---------- */
+    function renderTable(){
+      const tbody = document.querySelector("#rekapTable tbody");
+      tbody.innerHTML = "";
+
+      const filterKelas = document.getElementById("filterKelas")?.value || "";
+      const filterBulan = document.getElementById("filterBulan")?.value || "";
+
+      const filtered = data.filter(row => {
+        let okKelas = filterKelas ? row.kelas === filterKelas : true;
+        let okBulan = true;
+        if(filterBulan){
+          // row.tanggal is yyyy-mm-dd, filterBulan is yyyy-mm
+          okBulan = row.tanggal.startsWith(filterBulan);
+        }
+        return okKelas && okBulan;
+      });
+
+      filtered.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+
+        const makeCell = (v) => {
+          const td = document.createElement("td");
+          td.textContent = v ?? "";
+          return td;
+        };
+
+        tr.appendChild(makeCell(row.nama));
+        tr.appendChild(makeCell(row.kelas));
+        tr.appendChild(makeCell(row.tanggal));
+
+        // indicator cells: show number with badge + emoji label
+        INDICATORS.forEach(ind => {
+          const val = row[ind.key];
+          const td = document.createElement("td");
+          // find option def
+          const od = OPTION_DEFS.find(o => o.val == val);
+          if(od){
+            const span = document.createElement("span");
+            span.className = "badge";
+            span.style.background = (od.val==1? "var(--opt1)": od.val==2? "var(--opt2)" : od.val==3? "var(--opt3)" : od.val==4? "var(--opt4)" : "var(--opt5)");
+            span.textContent = `${od.emoji} ${od.val}`;
+            td.appendChild(span);
+          } else {
+            td.textContent = val ?? "-";
+          }
+          tr.appendChild(td);
+        });
+
+        // aksi
+        const tdAction = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "Hapus";
+        delBtn.onclick = () => {
+          if(confirm("Hapus data ini?")){
+            const globalIndex = data.indexOf(row);
+            if(globalIndex > -1){
+              data.splice(globalIndex,1);
+              localStorage.setItem("g7kaihData", JSON.stringify(data));
+              renderTable();
+            }
+          }
+        };
+        tdAction.appendChild(delBtn);
+        tr.appendChild(tdAction);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ---------- DOWNLOAD ---------- */
+    function downloadExcel(){
+      if(!data.length){ alert("Tidak ada data untuk didownload."); return; }
+      // transform data to worksheet friendly array (per-column)
+      const out = data.map(r => {
+        const obj = { Nama: r.nama, Kelas: r.kelas, Tanggal: r.tanggal };
+        INDICATORS.forEach(i => obj[i.key] = r[i.key]);
+        return obj;
+      });
+      const ws = XLSX.utils.json_to_sheet(out);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "G7KAIH");
+      XLSX.writeFile(wb, "rekap_g7kaih.xlsx");
+    }
+
+    function downloadCSV(){
+      if(!data.length){ alert("Tidak ada data untuk didownload."); return; }
+      const out = data.map(r => {
+        const obj = { Nama: r.nama, Kelas: r.kelas, Tanggal: r.tanggal };
+        INDICATORS.forEach(i => obj[i.key] = r[i.key]);
+        return obj;
+      });
+      const ws = XLSX.utils.json_to_sheet(out);
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "rekap_g7kaih.csv";
+      link.click();
+    }
+
+    /* ---------- UTIL ---------- */
+    function clearAll(){
+      if(!data.length){ alert("Tidak ada data."); return; }
+      if(confirm("Yakin ingin menghapus semua data?")) {
+        data = [];
+        localStorage.removeItem("g7kaihData");
+        renderTable();
+      }
+    }
+
+    /* ---------- ADMIN: show rekap with password ---------- */
+    document.getElementById("showRekapBtn").addEventListener("click", () => {
+      const pass = prompt("Masukkan password admin untuk melihat rekap:");
+      if(pass === ADMIN_PASSWORD){
+        document.getElementById("rekapCard").style.display = "block";
+        // scroll to rekap
+        setTimeout(()=> document.getElementById("rekapCard").scrollIntoView({behavior:"smooth"}),120);
+        renderTable();
+      } else {
+        alert("Password salah.");
+      }
+    });
+
+    /* allow quick reset selections */
+    document.getElementById("resetFormBtn").addEventListener("click", () => {
+      selected = {};
+      document.querySelectorAll(".options").forEach(c => c.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active")));
+    });
+
+    /* filters */
+    document.getElementById("filterKelas").value = "";
+    document.getElementById("filterBulan").value = "";
+
+    document.getElementById("filterKelas").addEventListener("change", renderTable);
+    document.getElementById("filterBulan").addEventListener("change", renderTable);
+
+    /* init render from storage */
+    (function init(){
+      // load saved if any
+      const saved = JSON.parse(localStorage.getItem("g7kaihData") || "[]");
+      if(Array.isArray(saved)) data = saved;
+      renderTable();
+    })();
+
+  </script>
+</body>
+</html>
